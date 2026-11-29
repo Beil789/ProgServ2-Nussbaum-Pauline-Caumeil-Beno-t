@@ -2,6 +2,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+require_once __DIR__ . '/../src/lang/multilingue.php';
 require_once __DIR__ . '/../src/repositories/ReferenceRepository.php';
 require_once __DIR__ . '/../src/repositories/ArtisteRepository.php';
 
@@ -71,26 +72,18 @@ try {
     $artists = $artisteRepo->search($selectedCantons, $selectedMetiers, $selectedGenres, $searchTerm);
 } catch (PDOException | RuntimeException $exception) {
     error_log('Erreur sur recherche.php : ' . $exception->getMessage());
-    $databaseError = 'La recherche est momentanément indisponible. Veuillez réessayer plus tard.';
+    $databaseError = $t['search_unavailable'];
 }
 
-$professionLabels = [
-    'Chanteur'   => 'Chanteur·euse',
-    'Rappeur'    => 'Rappeur·euse',
-    'Musicien'   => 'Musicien·ne',
-    'Producteur' => 'Producteur·rice',
-    'Autre'      => 'Autres',
-];
-$genreLabels = [
-    'Electronique' => 'Electro',
-];
+$professionLabels = $t['profession_names'];
+$genreLabels = $t['genre_names'];
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($language, ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Recherche — LE SCOPE</title>
+    <title><?= htmlspecialchars($t['search_page_title'], ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="css/styles.css">
      <link rel="stylesheet" href="css/recherchestyle.css">
      <script type="module" src="js/recherche.js"></script>
@@ -102,8 +95,8 @@ $genreLabels = [
         <form class="search-form" method="get" action="recherche.php">
             <div class="search-box">
                 <input type="search" name="q" value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
-                    placeholder="Rechercher un·e créateur·rice..." aria-label="Rechercher un artiste">
-                <button class="search-submit" type="submit" aria-label="Lancer la recherche">
+                    placeholder="<?= htmlspecialchars($t['search'], ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($t['search_artist'], ENT_QUOTES, 'UTF-8') ?>">
+                <button class="search-submit" type="submit" aria-label="<?= htmlspecialchars($t['launch_search'], ENT_QUOTES, 'UTF-8') ?>">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <circle cx="10.8" cy="10.8" r="6.3"></circle>
                         <path d="m15.5 15.5 4.2 4.2"></path>
@@ -111,19 +104,19 @@ $genreLabels = [
                 </button>
             </div>
 
-            <section class="filter-group" aria-label="Filtrer par canton">
+            <section class="filter-group" aria-label="<?= htmlspecialchars($t['filter_canton'], ENT_QUOTES, 'UTF-8') ?>">
                 <div class="filter-options">
-                    <?php renderFilterOptions($cantons, fn(Canton $c) => $c->getIdCanton(), 'canton', $selectedCantons, 'region'); ?>
+                    <?php renderFilterOptions($cantons, fn(Canton $c) => $c->getIdCanton(), 'canton', $selectedCantons, 'region', $t['canton_names']); ?>
                 </div>
             </section>
 
-            <section class="filter-group" aria-label="Filtrer par genre musical">
+            <section class="filter-group" aria-label="<?= htmlspecialchars($t['filter_genre'], ENT_QUOTES, 'UTF-8') ?>">
                 <div class="filter-options">
                     <?php renderFilterOptions($genres, fn(Genre $g) => $g->getIdGenre(), 'genre', $selectedGenres, 'genre', $genreLabels); ?>
                 </div>
             </section>
 
-            <section class="filter-group" aria-label="Filtrer par métier">
+            <section class="filter-group" aria-label="<?= htmlspecialchars($t['filter_profession'], ENT_QUOTES, 'UTF-8') ?>">
                 <div class="filter-options">
                     <?php renderFilterOptions($metiers, fn(Metier $m) => $m->getIdMetier(), 'metier', $selectedMetiers, 'profession', $professionLabels); ?>
                 </div>
@@ -134,39 +127,39 @@ $genreLabels = [
         class="apply-filters<?= $allSelected ? ' is-active' : '' ?>"
         aria-pressed="<?= $allSelected ? 'true' : 'false' ?>"
     >
-        Tout sélectionner
+        <?= htmlspecialchars($t['select_all'], ENT_QUOTES, 'UTF-8') ?>
     </button>
 </div>
             </section>
         </form>
 
 <div class="results-heading">
-    <h1><?= count($artists) ?> résultat<?= count($artists) === 1 ? '' : 's' ?></h1>
-    <a class="clear-filters" href="recherche.php">Effacer les filtres</a>
+    <h1><?= count($artists) ?> <?= htmlspecialchars(count($artists) === 1 ? $t['result_singular'] : $t['result_plural'], ENT_QUOTES, 'UTF-8') ?></h1>
+    <a class="clear-filters" href="recherche.php"><?= htmlspecialchars($t['clear_filters'], ENT_QUOTES, 'UTF-8') ?></a>
 </div>
 
         <?php if ($databaseError !== null): ?>
             <p class="error-state"><?= htmlspecialchars($databaseError, ENT_QUOTES, 'UTF-8') ?></p>
         <?php elseif ($artists === []): ?>
-            <p class="empty-state">Aucun artiste ne correspond à votre recherche. Essayez d’autres filtres.</p>
+            <p class="empty-state"><?= htmlspecialchars($t['no_search_results'], ENT_QUOTES, 'UTF-8') ?></p>
         <?php else: ?>
-            <section class="artist-grid" aria-label="Résultats de la recherche">
+            <section class="artist-grid" aria-label="<?= htmlspecialchars($t['search_results'], ENT_QUOTES, 'UTF-8') ?>">
                 <?php foreach ($artists as $artist): ?>
                     <article class="artist-card">
                         <div class="artist-portrait">
                             <?php if (!empty($artist['photo'])): ?>
-                                <img src="<?= htmlspecialchars($artist['photo'], ENT_QUOTES, 'UTF-8') ?>" alt="Photo de <?= htmlspecialchars($artist['nom'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                                <img src="<?= htmlspecialchars($artist['photo'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($t['photo_of'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($artist['nom'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                             <?php else: ?>
                                 <div class="portrait-placeholder" aria-hidden="true"></div>
                             <?php endif; ?>
                         </div>
                         <h2 class="artist-name"><?= htmlspecialchars($artist['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
-                        <p class="artist-profession"><?= htmlspecialchars($artist['metier'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <p class="artist-profession"><?= htmlspecialchars($t['profession_names'][$artist['metier']] ?? $artist['metier'], ENT_QUOTES, 'UTF-8') ?></p>
                         <div class="artist-meta">
                             <span class="artist-location">
                                 <?= htmlspecialchars((string) ($artist['npa'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                                 <?= htmlspecialchars((string) ($artist['localite'] ?? ''), ENT_QUOTES, 'UTF-8') ?><br>
-                                <?= htmlspecialchars($artist['canton'], ENT_QUOTES, 'UTF-8') ?>
+                                <?= htmlspecialchars($t['canton_names'][$artist['canton']] ?? $artist['canton'], ENT_QUOTES, 'UTF-8') ?>
                             </span>
                             <span class="card-icons" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
