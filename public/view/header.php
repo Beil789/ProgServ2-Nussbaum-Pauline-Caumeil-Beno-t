@@ -12,12 +12,12 @@ $estConnecte = !empty($_SESSION['user_id']);
 
     <nav class="header-nav">
         <ul>
-            <li><a href="index.php#genre">Genres</a></li>
-            <li><a href="index.php#metiers">Métiers</a></li>
-            <li><a href="index.php#map">Map</a></li>
-            <li><a href="contact.php">Contact</a></li>
+            <li><a href="index.php#genre"><?= htmlspecialchars($t['genres'], ENT_QUOTES, 'UTF-8') ?></a></li>
+            <li><a href="index.php#metiers"><?= htmlspecialchars($t['professions'], ENT_QUOTES, 'UTF-8') ?></a></li>
+            <li><a href="index.php#map"><?= htmlspecialchars($t['map'], ENT_QUOTES, 'UTF-8') ?></a></li>
+            <li><a href="contact.php"><?= htmlspecialchars($t['contact'], ENT_QUOTES, 'UTF-8') ?></a></li>
             <?php if ($estConnecte): ?>
-                <li><a href="favoris.php" class="nav-favoris">Mes favoris</a></li>
+                <li><a href="favoris.php" class="nav-favoris"><?= htmlspecialchars($t['favorites'], ENT_QUOTES, 'UTF-8') ?></a></li>
             <?php endif; ?>
         </ul>
     </nav>
@@ -27,11 +27,11 @@ $estConnecte = !empty($_SESSION['user_id']);
             <a href="profil.php" class="header-username">
                 <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>
             </a>
-            <a href="deconnexion.php" class="btn-logout" title="Se déconnecter" aria-label="Se déconnecter">
-                <img src="image/deconnexion.png" alt="Se déconnecter">
+            <a href="deconnexion.php" class="btn-logout" title="<?= htmlspecialchars($t['log_out'], ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($t['log_out'], ENT_QUOTES, 'UTF-8') ?>">
+                <img src="image/deconnexion.png" alt="<?= htmlspecialchars($t['log_out'], ENT_QUOTES, 'UTF-8') ?>">
             </a>
         <?php else: ?>
-            <a href="connexion.php" class="btn-connect">Se Connecter</a>
+            <a href="connexion.php" class="btn-connect"><?= htmlspecialchars($t['log_in'], ENT_QUOTES, 'UTF-8') ?></a>
         <?php endif; ?>
     </div>
 </header>

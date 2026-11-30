@@ -2,10 +2,12 @@
 <link rel="stylesheet" href="css/footerstyle.css">
 <footer class="site-footer">
     <div class="footer-content">
-        <p>Projet réalisé par Benoît Caumeil et Pauline Nussbaum dans le cadre du cours ProgServ2 à la HEIG-VD</p>   
+        <p><?= htmlspecialchars($t['footer_project'], ENT_QUOTES, 'UTF-8') ?></p>
         
         <div class="lang-switch">
-            <span>FR</span>/<a href="en/index.php" hreflang="en" lang="en">EN</a>
+            <?php $pageCourante = $_SERVER['REQUEST_URI'] ?? '/public/index.php'; ?>
+            <a href="../src/lang/langue.php?lang=fr&amp;return=<?= rawurlencode($pageCourante) ?>" hreflang="fr" lang="fr">FR</a>/
+            <a href="../src/lang/langue.php?lang=en&amp;return=<?= rawurlencode($pageCourante) ?>" hreflang="en" lang="en">EN</a>
         </div>
     </div>
 </footer>
