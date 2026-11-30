@@ -2,7 +2,6 @@
 
 $translations = [
     'fr' => [
-        'welcome' => 'Bienvenue sur Le Scope',
         'genres' => 'Genres',
         'professions' => 'Métiers',
         'map' => 'Carte',
