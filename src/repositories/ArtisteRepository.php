@@ -121,4 +121,16 @@ class ArtisteRepository {
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+ * Récupère la fiche artiste appartenant à un utilisateur (ou null s'il n'en a pas).
+ */
+public function findAllByUserId(int $idUtilisateur): array
+{
+    $sql = "SELECT id, nom, id_statut FROM artiste WHERE id_utilisateur = :id_utilisateur ORDER BY id ASC";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([':id_utilisateur' => $idUtilisateur]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 }

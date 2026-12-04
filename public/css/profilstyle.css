@@ -1,0 +1,101 @@
+
+.profil-container {
+    flex: 1;
+    width: min(920px, calc(100% - 40px));
+    margin-inline: auto;
+    padding: var(--space-lg) 0 var(--space-xl);
+}
+
+.profil-error {
+    padding: 14px 20px;
+    margin-bottom: var(--space-md);
+    border-radius: var(--radius-sm);
+    background-color: rgba(255, 107, 107, 0.12);
+    border: 1px solid rgba(255, 107, 107, 0.4);
+    color: var(--error-color);
+    font-size: 14px;
+}
+
+/* Grille 2 colonnes comme sur la maquette */
+.profil-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 48px;
+    align-items: start;
+}
+
+.profil-card {
+    margin-bottom: 0; /* Annule le margin-bottom de section dans base.css */
+    padding: 36px 40px 44px;
+    border-radius: 24px;
+    background-color: var(--card-bg);
+}
+
+/* Titres des cartes (override section h2 de base.css) */
+.profil-card .profil-card__title {
+    margin-bottom: 32px;
+    font-size: 32px;
+    font-weight: 800;
+    text-align: center;
+    word-break: break-word;
+}
+
+.profil-card__title--user {
+    color: var(--pink, #d896d6);
+}
+
+.profil-card__title--artist {
+    color: #00b8d9;
+}
+
+.profil-card__title--admin {
+    color: #00b894;
+}
+
+/* Liste des liens dans chaque carte */
+.profil-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profil-links a {
+    display: inline-block;
+    color: var(--text-main);
+    font-size: 18px;
+    font-weight: 700;
+    transition: opacity var(--transition), transform var(--transition), color var(--transition);
+}
+
+.profil-links a:hover {
+    opacity: 0.78;
+    transform: translateX(4px);
+}
+
+.profil-links a.profil-link--danger:hover {
+    color: var(--error-color, #ff6b6b);
+    opacity: 1;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+@media (max-width: 760px) {
+    .profil-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .profil-card {
+        padding: 28px 24px 32px;
+    }
+
+    .profil-card .profil-card__title {
+        font-size: 26px;
+    }
+
+    .profil-links a {
+        font-size: 16px;
+    }
+}

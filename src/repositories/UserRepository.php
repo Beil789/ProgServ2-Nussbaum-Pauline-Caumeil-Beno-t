@@ -100,4 +100,14 @@ public function findByIdentifiant(string $identifiant): ?User {
     $data = $stmt->fetch(PDO::FETCH_ASSOC);
     return $data ? new User($data) : null;
 }
+
+/**
+ * Supprime un utilisateur par son ID.
+ */
+public function delete(int $id): bool
+{
+    $sql = "DELETE FROM utilisateur WHERE id = :id";
+    $stmt = $this->db->prepare($sql);
+    return $stmt->execute([':id' => $id]);
+}
 }

@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="css/connexionstyle.css">
 </head>
 <body>
-    <?php include 'view/header.php'; ?>
+    <?php include 'view/nav.php'; ?>
 
     <main class="auth-container">
         <div class="auth-card">
