@@ -14,7 +14,7 @@ require_once __DIR__ . '/../src/lang/multilingue.php';
     <link rel="stylesheet" href="css/contactstyle.css">
 </head>
 <body>
-    <?php include 'view/header.php'; ?>
+    <?php include 'view/nav.php'; ?>
 
     <main class="main-container">
         

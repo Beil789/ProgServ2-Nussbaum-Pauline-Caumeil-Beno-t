@@ -2,11 +2,8 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-require_once __DIR__ . '/../src/lang/multilingue.php';
-$config = parse_ini_file(__DIR__ . '/../src/config/database.ini');
-$dsn = "mysql:host=" . $config['host'] . ";port=" . $config['port'] . ";dbname=" . $config['database'] . ";charset=utf8mb4";
-$pdo = new PDO($dsn, $config['username'], $config['password']);
 
+require_once __DIR__ . '/../src/lang/multilingue.php';
 require_once __DIR__ . '/../src/config/database.php';
 require_once __DIR__ . '/../src/repositories/ReferenceRepository.php';
 
@@ -25,7 +22,7 @@ $metiers = $refRepo->getMetiers();
     <link rel="stylesheet" href="css/accueilstyle.css">
 </head>
 <body>
-    <?php include 'view/header.php'; ?>
+    <?php include 'view/nav.php'; ?>
     
     <main>
         <div class="hero">

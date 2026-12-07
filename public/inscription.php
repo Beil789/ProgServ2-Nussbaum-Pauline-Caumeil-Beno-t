@@ -64,7 +64,7 @@ if ($newId > 0) {
  <link rel="stylesheet" href="css/inscriptionstyle.css">
 </head>
 <body>
- <?php include 'view/header.php'; ?>
+ <?php include 'view/nav.php'; ?>
 
     <div class="auth-container">
         <div class="auth-card">

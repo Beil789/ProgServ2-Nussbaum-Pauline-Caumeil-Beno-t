@@ -117,6 +117,49 @@
 .alert-link:hover {
     opacity: 0.8;
 }
+
+/* ---------- Carte de confirmation (suppression compte / artiste) ---------- */
+.confirm-card {
+    max-width: 660px;
+    padding: 56px 52px;
+    text-align: center;
+}
+
+.confirm-title {
+    margin-bottom: 40px;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.confirm-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.confirm-actions .btn-block {
+    display: block;
+    width: 100%;
+    padding: 15px 24px;
+    border-radius: var(--radius-pill);
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.btn-grey {
+    background-color: #c2c2c2;
+    color: var(--text-main);
+    border: none;
+    cursor: pointer;
+    transition: background-color var(--transition);
+}
+
+.btn-grey:hover {
+    background-color: #a8a8a8;
+}
+
 /* =========================================
    RESPONSIVE
 ========================================= */
@@ -141,5 +184,14 @@
 
     .auth-register {
         margin-top: 32px;
+    }
+
+    .confirm-card {
+        padding: 36px 20px;
+    }
+
+    .confirm-title {
+        font-size: 22px;
+        margin-bottom: 28px;
     }
 }

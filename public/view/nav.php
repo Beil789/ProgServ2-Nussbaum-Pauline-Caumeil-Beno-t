@@ -3,7 +3,7 @@ $estConnecte = !empty($_SESSION['user_id']);
 ?>
 
 <link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/headerviewerstyle.css">
+<link rel="stylesheet" href="css/navstyle.css">
 
 <header class="site-header">
     <div class="header-logo">
