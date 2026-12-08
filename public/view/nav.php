@@ -1,4 +1,7 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $estConnecte = !empty($_SESSION['user_id']);
 ?>
 
@@ -25,7 +28,7 @@ $estConnecte = !empty($_SESSION['user_id']);
     <div class="header-auth">
         <?php if ($estConnecte): ?>
             <a href="profil.php" class="header-username">
-                <?= htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>
+                <?= htmlspecialchars($_SESSION['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>
             </a>
             <a href="deconnexion.php" class="btn-logout" title="<?= htmlspecialchars($t['log_out'], ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($t['log_out'], ENT_QUOTES, 'UTF-8') ?>">
                 <img src="image/deconnexion.png" alt="<?= htmlspecialchars($t['log_out'], ENT_QUOTES, 'UTF-8') ?>">
