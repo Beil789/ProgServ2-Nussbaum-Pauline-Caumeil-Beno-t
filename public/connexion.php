@@ -1,6 +1,8 @@
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../src/lang/multilingue.php';
 
 if (!empty($_SESSION['user_id'])) {
@@ -27,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user = $userRepo->findByIdentifiant($identifiant);
 
             if ($user !== null && password_verify($password, $user->getMotDePasse())) {
+                session_regenerate_id(true);
                 $_SESSION['user_id']  = $user->getIdUser();
                 $_SESSION['username'] = $user->getUsername();
                 $_SESSION['id_role']  = $user->getIdRole();
