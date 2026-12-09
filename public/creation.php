@@ -7,6 +7,8 @@ if (empty($_SESSION['user_id'])) {
 	header('Location: connexion.php');
 	exit;
 }
+// La page vérifie qu'un id utilisateur existe dans la session, si c'est pas le cas elle redirige vers la page de connexion
+// exit arrête le script pour éviter que le reste du code s'exécute après la redirection
 
 require_once __DIR__ . '/../src/config/database.php';
 require_once __DIR__ . '/../src/repositories/ArtisteRepository.php';
@@ -17,30 +19,31 @@ $referenceRepo = new ReferenceRepository($bdd);
 $cantons = $referenceRepo->getCantons();
 $metiers = $referenceRepo->getMetiers();
 $genres = $referenceRepo->getGenres();
-$creationReussie = !empty($_SESSION['creation_artiste_reussie']);
-unset($_SESSION['creation_artiste_reussie']);
+$creationReussie = !empty($_SESSION['creation_artiste_reussie']); // C’est un message de succès temporaire, souvent appelé flash message. La page lit l’indicateur de réussite puis le supprime de la session, afin qu’il ne réapparaisse pas lors d’une visite ultérieure.
+unset($_SESSION['creation_artiste_reussie']);  //  La page lit l’indicateur de réussite puis le supprime de la session, afin qu’il ne réapparaisse pas lors d’une visite ultérieure. 
 
-if (empty($_SESSION['creation_artiste_csrf'])) {
-	$_SESSION['creation_artiste_csrf'] = bin2hex(random_bytes(32));
+if (empty($_SESSION['creation_artiste_csrf'])) { // Si le jeton CSRF existe pas dans la session, on le crée.
+	$_SESSION['creation_artiste_csrf'] = bin2hex(random_bytes(32)); // Génère un jeton CSRF aléatoire de 32 octets (64 caractères hexadécimaux) pour protéger le formulaire contre les attaques CSRF.
 }
+// Ce bout de code sert à vérifier que le formulaire vient de la page du site et pas une requête fabriquée de on ne sait pas où.
 
 $champs = ['nom', 'npa', 'localite', 'id_canton', 'id_metier', 'email_contact', 'lien', 'url_insta', 'url_youtube', 'url_tiktok', 'url_facebook', 'description'];
 $donnees = array_fill_keys($champs, '');
-$genresSelectionnes = [];
+$genresSelectionnes = []; // Tableau qui contiendra les identifiants des genres sélectionnés.
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	foreach ($champs as $champ) {
-		$donnees[$champ] = is_string($_POST[$champ] ?? null) ? trim($_POST[$champ]) : '';
-	}
+		$donnees[$champ] = is_string($_POST[$champ] ?? null) ? trim($_POST[$champ]) : ''; // On récupère les données du formulaire et on les nettoie (trim) pour enlever les espaces inutiles au début et à la fin.
+	} // Le traitement se déclenche seulement si la navigateur a envoyé une requête POST.
 
-	$genresPostes = $_POST['genres'] ?? [];
-	$genresSelectionnes = is_array($genresPostes)
-		? array_map('intval', array_filter($genresPostes, 'is_numeric'))
-		: [];
-	$genresSelectionnes = array_values(array_unique($genresSelectionnes));
+	$genresPostes = $_POST['genres'] ?? []; // Récupère les genres sélectionnés dans le formulaire. Si aucun genre n'est sélectionné, on obtient un tableau vide.
+	$genresSelectionnes = is_array($genresPostes) // Si le tableau $genrePostes est bien un tableau.
+		? array_map('intval', array_filter($genresPostes, 'is_numeric')) // On filtre les valeurs pour ne garder que celles qui sont numériques, puis on les convertit en entiers.
+		: []; // Si ce n'est pas un tableau, on initialise $genresSelectionnes à un tableau vide.
+	$genresSelectionnes = array_values(array_unique($genresSelectionnes));  // On supprime les doublons et on réindexe le tableau. 
 
-	if (!hash_equals($_SESSION['creation_artiste_csrf'], $_POST['_csrf'] ?? '')) {
-		$erreurs[] = $t['artist_form_invalid'];
+	if (!hash_equals($_SESSION['creation_artiste_csrf'], $_POST['_csrf'] ?? '')) { // Vérifie que le jeton de session est celui reçu dans le formulaire.
+		$erreurs[] = $t['artist_form_invalid'];  // Si le jeton ne correspond pas, on ajoute un message d'erreur à la liste des erreurs.
 	}
 	if ($donnees['nom'] === '' || preg_match_all('/./us', $donnees['nom']) > 150) {
 		$erreurs[] = $t['artist_name_invalid'];
@@ -68,56 +71,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$erreurs[] = $t['artist_genre_required'];
 	}
 
-	foreach (['lien', 'url_insta', 'url_youtube', 'url_tiktok', 'url_facebook'] as $champ) {
-		if ($donnees[$champ] !== '' && !filter_var($donnees[$champ], FILTER_VALIDATE_URL)) {
-			$erreurs[] = $t['artist_url_invalid'];
-			break;
+	foreach (['lien', 'url_insta', 'url_youtube', 'url_tiktok', 'url_facebook'] as $champ) { // Pour chaque lien en tant que champ du formulaire.
+		if ($donnees[$champ] !== '' && !filter_var($donnees[$champ], FILTER_VALIDATE_URL)) { // Si le champ n'est pas vide et que ce n'est pas une URL valide.
+			$erreurs[] = $t['artist_url_invalid']; // On ajoute un message d'erreur à la liste des erreurs.
+			break; // On sort de la boucle quand on trouve une URL invalide.
 		}
 	}
 
-	$photo = $_FILES['photo'] ?? null;
-	$image = $photo && $photo['error'] === UPLOAD_ERR_OK ? @getimagesize($photo['tmp_name']) : false;
-	if (!$image || !in_array($image['mime'], ['image/png', 'image/jpeg'], true)
-		|| $image[0] !== 400 || $image[1] !== 500) {
-		$erreurs[] = $t['artist_photo_invalid'];
+	$photo = $_FILES['photo'] ?? null; // Récupère le fichier téléchargé depuis le formulaire.
+	$image = $photo && $photo['error'] === UPLOAD_ERR_OK ? @getimagesize($photo['tmp_name']) : false; // Vérifie si le fichier a été téléchargé sans erreur et obtient ses dimensions et son type MIME. Le @ supprime les messages d'erreur éventuels de getimagesize.
+	if (!$image || !in_array($image['mime'], ['image/png', 'image/jpeg'], true) // Si le fichier n'est pas une image PNG ou JPEG.
+		|| $image[0] !== 400 || $image[1] !== 500) { //ou si ses dimensions sont pas 400x500 pixels
+		$erreurs[] = $t['artist_photo_invalid']; // On ajoute un message d'erreur à la liste des erreurs.
 	}
 
-	if ($erreurs === []) {
-		$repertoire = __DIR__ . '/uploads/artistes';
-		if (!is_dir($repertoire)) {
-			mkdir($repertoire, 0755, true);
+	if ($erreurs === []) { // Traitement de création commence que si le tableau d'erreurs est vide.
+		$repertoire = __DIR__ . '/uploads/artistes'; // Chemin du répertoire où les photos des artistes seront stockées.
+		if (!is_dir($repertoire)) { // Vérifie si le répertoire n'existe pas.
+			mkdir($repertoire, 0755, true); // Crée le répertoire avec les permissions 0755 (lecture et exécution pour tous, écriture pour le propriétaire) et true pour créer les répertoires parents si nécessaire.
 		}
-		$nomFichier = bin2hex(random_bytes(16)) . ($image['mime'] === 'image/png' ? '.png' : '.jpg');
-		$chemin = $repertoire . '/' . $nomFichier;
+		$nomFichier = bin2hex(random_bytes(16)) . ($image['mime'] === 'image/png' ? '.png' : '.jpg'); // Génère un nom de fichier aléatoire pour la photo de l'artiste avec une extension appropriée en fonction du type MIME.
+		$chemin = $repertoire . '/' . $nomFichier; // Chemin complet du fichier où la photo sera enregistrée.
 
-		if (move_uploaded_file($photo['tmp_name'], $chemin)) {
-			$artiste = new Artiste($donnees + [
-				'photo' => 'uploads/artistes/' . $nomFichier,
-				'id_utilisateur' => (int) $_SESSION['user_id'],
-				'id_statut' => 2,
+		if (move_uploaded_file($photo['tmp_name'], $chemin)) { // PHP déplace le fichier téléchargé depuis son emplacement temporaire avec le répertoire de destination.
+			$artiste = new Artiste($donnees + [ // Objet artiste créer avec :
+				'photo' => 'uploads/artistes/' . $nomFichier, // Chemin relatif de la photo de l'artiste.
+				'id_utilisateur' => (int) $_SESSION['user_id'], // ID de l'utilisateur connecté qui crée la page artiste.
+				'id_statut' => 2, // Statut de l'artiste (2 = en attente de validation par un admin).
 			]);
-			$artisteRepo = new ArtisteRepository($bdd);
+			$artisteRepo = new ArtisteRepository($bdd); // Création d'une instance de ArtisteRepository pour interagir avec la base de données.
 
 			try {
-				if ($artisteRepo->create($artiste, $genresSelectionnes) === 0) {
-					throw new RuntimeException('Creation failed');
+				if ($artisteRepo->create($artiste, $genresSelectionnes) === 0) { // Si la création de l'artiste échoue (retourne 0).
+					throw new RuntimeException('Creation failed'); // On lance une exception
 				}
-				$_SESSION['creation_artiste_reussie'] = true;
-				$_SESSION['creation_artiste_csrf'] = bin2hex(random_bytes(32));
+				$_SESSION['creation_artiste_reussie'] = true; 
+				$_SESSION['creation_artiste_csrf'] = bin2hex(random_bytes(32)); // On régénère un nouveau jeton CSRF pr le formulaire.
 				header('Location: creation.php');
 				exit;
-			} catch (Throwable $exception) {
-				unlink($chemin);
-				error_log($exception->getMessage());
-				$erreurs[] = $t['artist_form_unavailable'];
+			} catch (Throwable $exception) { // Si une exception est levée lors de la création de l'artiste.
+				unlink($chemin); // Supprime le fichier photo téléchargé
+				error_log($exception->getMessage()); // On enregistre le msg d'erreur 
+				$erreurs[] = $t['artist_form_unavailable']; // On ajoute un msg d'erreur à la liste des erreurs pour informer l'utilisateur que le formulaire n'est pas disponible.
 			}
 		} else {
-			$erreurs[] = $t['artist_form_unavailable'];
+			$erreurs[] = $t['artist_form_unavailable']; 
 		}
 	}
 }
 
-$escape = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); // Fonction qui convertit une valeur en texte sûr pour l'affichage dans une page HTML
 ?>
 
 <!DOCTYPE html>
@@ -130,9 +133,7 @@ $escape = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 	<link rel="stylesheet" href="css/creationstyle.css">
 </head>
 <body>
-	<header class="creation-header">
-		<a class="creation-logo" href="index.php" aria-label="LE SCOPE">LE SCOPE</a>
-	</header>
+	 <?php include 'view/nav.php'; ?>
 
 	<main class="creation-main">
 		<section class="creation-panel" aria-labelledby="creation-title">
