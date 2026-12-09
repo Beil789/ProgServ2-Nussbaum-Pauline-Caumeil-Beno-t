@@ -89,7 +89,7 @@ $genreLabels = $t['genre_names'];
      <script type="module" src="js/recherche.js"></script>
 </head>
 <body>
- <?php include 'view/header.php'; ?>
+ <?php include 'view/nav.php'; ?>
 
     <main>
         <form class="search-form" method="get" action="recherche.php">
