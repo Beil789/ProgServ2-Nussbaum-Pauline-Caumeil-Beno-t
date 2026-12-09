@@ -167,4 +167,36 @@ public function findAllByUserId(int $idUtilisateur): array
             ':id'     => $idArtiste,
         ]);
     }
+/**
+     * Récupère les pages artistes modifiées non encore vérifiées par un admin.
+     */
+    public function findModifiesRecemment(): array
+    {
+        $sql = "SELECT id, nom
+                FROM artiste
+                WHERE a_verifier_modif = 1
+                ORDER BY id DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Marque la modification comme vue (fait disparaître la ligne de la liste).
+     */
+    public function marquerModifVue(int $idArtiste): bool
+    {
+        $sql = "UPDATE artiste
+                SET a_verifier_modif = 0
+                WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':id' => $idArtiste,
+        ]);
+    }
+
 }

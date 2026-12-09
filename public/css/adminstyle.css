@@ -60,6 +60,105 @@
     color: var(--error-color);
 }
 
+.modif-container {
+    width: min(860px, calc(100% - 40px));
+    margin-inline: auto;
+    padding-top: var(--space-lg);
+    padding-bottom: var(--space-xl);
+}
+
+.modif-title {
+    text-align: center;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: var(--space-lg);
+}
+
+.modif-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.modif-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: 18px 10px;
+    border-bottom: 1px solid #262626;
+    transition: background-color var(--transition);
+}
+
+.modif-item:hover {
+    background-color: var(--section-bg);
+}
+
+.modif-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.modif-dismiss-form {
+    display: flex;
+    align-items: center;
+}
+
+.modif-dismiss-btn {
+    font-size: 24px;
+    line-height: 1;
+    color: var(--muted);
+    padding: 2px 6px;
+    transition: color var(--transition);
+}
+
+.modif-dismiss-btn:hover {
+    color: var(--text-main);
+}
+
+.modif-artist-link {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--pink);
+    transition: opacity var(--transition);
+}
+
+.modif-artist-link:hover {
+    opacity: 0.85;
+    text-decoration: underline;
+}
+
+.modif-count {
+    font-size: 13px;
+    color: var(--text-soft);
+    white-space: nowrap;
+}
+
+.modif-count::first-letter {
+    color: var(--error-color);
+    font-weight: 700;
+}
+
+.modif-date {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.modif-empty,
+.modif-error {
+    text-align: center;
+    margin-top: var(--space-md);
+}
+
+.modif-error {
+    color: var(--error-color);
+}
+
+
+
 @media (max-width: 600px) {
     .validation-item {
         flex-direction: column;
@@ -68,6 +167,15 @@
     }
 
     .validation-artist-link {
+        font-size: 19px;
+    }
+
+        .modif-item {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .modif-artist-link {
         font-size: 19px;
     }
 }
