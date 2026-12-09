@@ -135,6 +135,9 @@ $genreLabels = $t['genre_names'];
 
 <div class="results-heading">
     <h1><?= count($artists) ?> <?= htmlspecialchars(count($artists) === 1 ? $t['result_singular'] : $t['result_plural'], ENT_QUOTES, 'UTF-8') ?></h1>
+    <?php if (!empty($_SESSION['user_id'])): ?>
+        <a class="create-artist-link" href="creation.php">Créer un artiste</a>
+    <?php endif; ?>
     <a class="clear-filters" href="recherche.php"><?= htmlspecialchars($t['clear_filters'], ENT_QUOTES, 'UTF-8') ?></a>
 </div>
 
