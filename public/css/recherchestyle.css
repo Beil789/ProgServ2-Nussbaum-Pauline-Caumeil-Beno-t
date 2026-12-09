@@ -196,6 +196,21 @@ main {
     font-weight: 800;
 }
 
+.create-artist-link {
+    padding: 9px 16px;
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-pill);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color var(--transition);
+}
+
+.create-artist-link:hover {
+    background-color: var(--teal);
+}
+
 .clear-filters {
     font-size: 14px;
     color: var(--muted);

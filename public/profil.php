@@ -57,7 +57,7 @@ try {
                 <ul class="profil-links">
                     <li><a href="favoris.php">Mes artistes favoris</a></li>
                     <li><a href="likes.php">Mes artistes likés</a></li>
-                    <li><a href="creer_artiste.php">+ Créer une page artiste</a></li>
+                    <li><a href="creation.php">+ Créer une page artiste</a></li>
                     <li><a href="deconnexion.php">Se déconnecter</a></li>
                     <li><a href="supprimer_compte.php" class="profil-link--danger">Supprimer mon compte</a></li>
                 </ul>

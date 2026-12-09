@@ -1,0 +1,210 @@
+.creation-header {
+    min-height: 60px;
+    padding: 8px 4.3%;
+}
+
+.creation-logo {
+    font-size: 20px;
+    font-weight: 900;
+}
+
+.creation-main {
+    width: min(532px, calc(100% - 40px));
+    margin: 25px auto 0;
+}
+
+.creation-panel {
+    padding: 22px 26px 28px;
+    border-radius: 20px;
+    background: #171717;
+}
+
+.creation-heading {
+    margin-bottom: 15px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 3px;
+    font: 34px/1 Arial, sans-serif;
+}
+
+.creation-heading h1 {
+    font-size: 23px;
+}
+
+.creation-form {
+    display: grid;
+    gap: 17px;
+}
+
+.creation-input,
+.genre-picker summary {
+    width: 100%;
+    height: 41px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 22px;
+    background: #e5e5e5;
+    color: #222;
+    font: 12px var(--font-body);
+}
+
+.creation-input::placeholder,
+.genre-picker summary {
+    color: #888;
+}
+
+.creation-row {
+    display: grid;
+    grid-template-columns: 0.28fr 1fr;
+    gap: 8px;
+}
+
+.select-wrap {
+    position: relative;
+}
+
+.select-wrap select {
+    appearance: none;
+    padding-right: 42px;
+}
+
+.select-arrow {
+    position: absolute;
+    top: 8px;
+    right: 16px;
+    color: #333;
+    font-size: 19px;
+    pointer-events: none;
+}
+
+.genre-picker {
+    position: relative;
+}
+
+.genre-picker summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+}
+
+.genre-picker summary::-webkit-details-marker {
+    display: none;
+}
+
+.genre-picker summary::after {
+    content: '↓';
+    color: #333;
+    font-size: 19px;
+}
+
+.genre-options {
+    position: absolute;
+    z-index: 1;
+    top: 46px;
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #242424;
+}
+
+.genre-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: white;
+    font-size: 13px;
+}
+
+.creation-description {
+    height: 176px;
+    padding: 14px 17px;
+    border-radius: 18px;
+    background: #f4f4f4;
+    resize: vertical;
+}
+
+.photo-upload {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-left: 9px;
+}
+
+.photo-picker {
+    display: grid;
+    flex: 0 0 133px;
+    height: 110px;
+    place-items: center;
+    border-radius: 19px;
+    background: #f4f4f4;
+    color: #888;
+    cursor: pointer;
+}
+
+.photo-placeholder {
+    font: 27px Arial, sans-serif;
+}
+
+.photo-instructions {
+    padding-top: 9px;
+    color: #bbb;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.photo-input,
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+}
+
+.creation-submit {
+    min-height: 41px;
+    border-radius: 24px;
+    background: var(--teal);
+    color: white;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.form-alert {
+    margin-bottom: 15px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.form-alert--error {
+    background: #351d1d;
+    color: #ffdada;
+}
+
+.form-alert--success {
+    background: #1d302d;
+    color: #d9f1ec;
+}
+
+@media (max-width: 520px) {
+    .creation-panel {
+        padding: 20px 16px 22px;
+    }
+
+    .creation-form {
+        gap: 14px;
+    }
+
+    .photo-picker {
+        flex-basis: 110px;
+    }
+}
