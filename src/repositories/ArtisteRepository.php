@@ -133,4 +133,38 @@ public function findAllByUserId(int $idUtilisateur): array
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
+/**
+     * Récupère les pages artistes en attente de vérification.
+     */
+    public function findEnAttenteValidation(): array
+    {
+        $sql = "SELECT a.id, a.nom, a.id_statut
+                FROM artiste a
+                INNER JOIN statut s ON s.id = a.id_statut
+                WHERE s.nom = :statut
+                ORDER BY a.id DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':statut' => 'en vérification']);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Passe le statut d'un artiste à 'publié'.
+     */
+    public function validerArtiste(int $idArtiste): bool
+    {
+        $sql = "UPDATE artiste
+                SET id_statut = (SELECT id FROM statut WHERE nom = :statut LIMIT 1)
+                WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':statut' => 'publié',
+            ':id'     => $idArtiste,
+        ]);
+    }
 }
