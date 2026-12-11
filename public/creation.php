@@ -13,6 +13,10 @@ if (empty($_SESSION['user_id'])) {
 require_once __DIR__ . '/../src/config/database.php';
 require_once __DIR__ . '/../src/repositories/ArtisteRepository.php';
 require_once __DIR__ . '/../src/repositories/ReferenceRepository.php';
+require_once __DIR__ . '/../utils/autoloader.php'; 
+
+use PHPMailer\PHPMailer\Exception; 
+use PHPMailer\PHPMailer\PHPMailer; 
 
 $erreurs = [];
 $referenceRepo = new ReferenceRepository($bdd);
@@ -108,6 +112,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 					throw new RuntimeException('Creation failed'); // On lance une exception
 				}
 				$artisteRepo->syncGenres($nouvelIdArtiste, $genresSelectionnes); // Enregistre les genres sélectionnés dans artiste_genre
+
+				// Lecture de la configuration SMTP et envoi de l'e-mail de confirmation avec PHPMailer
+				$mailConfigFile = __DIR__ . '/../src/config/mail.ini';
+				$config = parse_ini_file($mailConfigFile, true);
+				if (!$config) {
+					throw new Exception("Erreur lors de la lecture du fichier de configuration : " . $mailConfigFile);
+				}
+
+				$host = $config['host'];
+				$port = filter_var($config['port'], FILTER_VALIDATE_INT);
+				$authentication = filter_var($config['authentication'], FILTER_VALIDATE_BOOLEAN);
+				$username = $config['username'];
+				$password = $config['password'];
+				$from_email = $config['from_email'];
+				$from_name = $config['from_name'];
+
+				$mail = new PHPMailer(true);
+				$mail->isSMTP();
+				$mail->Host = $host;
+				$mail->Port = $port;
+				$mail->SMTPAuth = $authentication;
+				if ($authentication) {
+					$mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+					$mail->Username = $username;
+					$mail->Password = $password;
+				}
+				$mail->CharSet = "UTF-8";
+				$mail->Encoding = "base64";
+
+				$mail->setFrom($from_email, $from_name);
+				$mail->addAddress($donnees['email_contact'], $donnees['nom']);
+
+				$nomSafe = htmlspecialchars($donnees['nom'], ENT_QUOTES, 'UTF-8');
+				$mail->isHTML(true);
+				$mail->Subject = 'Demande de création de page artiste reçue';
+				$mail->Body = '<p>Bonjour ' . $nomSafe . ',</p>'
+			. '<p>Nous avons bien reçu votre demande de création de page artiste, celle-ci sera vérifiée au plus vite et acceptée pour publication par nos modérateurs dans les plus brefs délais.</p>'
+			. '<p>Belle journée à vous,</p>'
+			. '<p>Le SCOPE</p>';
+$mail->AltBody = "Bonjour {$donnees['nom']},\n\n"
+			. "Nous avons bien reçu votre demande de création de page artiste, celle-ci sera vérifiée au plus vite et acceptée pour publication par nos modérateurs dans les plus brefs délais.";
+
+$mail->send();
+
 				$_SESSION['creation_artiste_reussie'] = true; 
 				$_SESSION['creation_artiste_preview_id'] = $nouvelIdArtiste; //Stocke l'ID pour le lien d'aperçu sur la page artiste
 				$_SESSION['creation_artiste_csrf'] = bin2hex(random_bytes(32)); // On régénère un nouveau jeton CSRF pr le formulaire.
@@ -134,6 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	<title><?= htmlspecialchars((string) $t['artist_creation_title'], ENT_QUOTES, 'UTF-8') ?> - LE SCOPE</title> 
 	<link rel="stylesheet" href="css/styles.css">
 	<link rel="stylesheet" href="css/creationstyle.css">
+	<link rel="stylesheet" href="css/mailstyle.css">
 	<script type="module" src="js/uploadphoto.js"></script>
 </head>
 <body>
