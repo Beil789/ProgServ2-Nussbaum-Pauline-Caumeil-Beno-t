@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             unset($_SESSION['supprimer_artiste_csrf']);
-            header('Location: index.php');
+            header('Location: profil.php');
             exit;
         } catch (Throwable $exception) {
             error_log('Erreur suppression artiste #' . $idArtiste . ' : ' . $exception->getMessage());
