@@ -59,6 +59,33 @@ class ArtisteRepository {
     }
 
     /**
+     * Associe les genres sélectionnés à un artiste dans artiste_genre.
+     */
+    public function syncGenres(int $idArtiste, array $genreIds): void
+    {
+        $deleteStmt = $this->db->prepare("DELETE FROM artiste_genre WHERE id_artiste = :id_artiste");
+        $deleteStmt->execute([':id_artiste' => $idArtiste]);
+
+        if ($genreIds === []) {
+            return;
+        }
+
+        $insertStmt = $this->db->prepare(
+            "INSERT INTO artiste_genre (id_artiste, id_genre) VALUES (:id_artiste, :id_genre)"
+        );
+
+        foreach ($genreIds as $idGenre) {
+            $insertStmt->execute([
+                ':id_artiste' => $idArtiste,
+                ':id_genre'   => (int) $idGenre,
+            ]);
+        }
+    }
+
+    /**
+     * Recherche multi-filtres des artistes.
+     */
+/**
      * Recherche multi-filtres des artistes.
      */
     public function search(array $cantons = [], array $metiers = [], array $genres = [], string $searchTerm = ''): array {
@@ -108,12 +135,24 @@ class ArtisteRepository {
             $parameters[':artist_postal_code'] = $like;
         }
 
-        $sql = 'SELECT a.id, a.nom, a.photo, a.localite, a.npa, c.nom AS canton, m.nom AS metier
+        $sql = 'SELECT
+                    a.id,
+                    a.nom,
+                    a.photo,
+                    a.localite,
+                    a.npa,
+                    c.nom AS canton,
+                    m.nom AS metier,
+                    GROUP_CONCAT(DISTINCT g.nom ORDER BY g.nom SEPARATOR \', \') AS genres,
+                    (SELECT COUNT(*) FROM likes l WHERE l.id_artiste = a.id) AS nb_likes
                 FROM artiste a
                 INNER JOIN canton c ON c.id = a.id_canton
                 INNER JOIN metier m ON m.id = a.id_metier
                 INNER JOIN statut s ON s.id = a.id_statut
+                LEFT JOIN artiste_genre ag_aff ON ag_aff.id_artiste = a.id
+                LEFT JOIN genre g ON g.id = ag_aff.id_genre
                 WHERE ' . implode(' AND ', $conditions) . '
+                GROUP BY a.id, a.nom, a.photo, a.localite, a.npa, c.nom, m.nom
                 ORDER BY a.nom ASC';
 
         $stmt = $this->db->prepare($sql);
@@ -121,6 +160,7 @@ class ArtisteRepository {
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+   
 
     /**
  * Récupère la fiche artiste appartenant à un utilisateur (ou null s'il n'en a pas).
@@ -133,6 +173,43 @@ public function findAllByUserId(int $idUtilisateur): array
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
+/**
+     * Récupère les noms des genres d'un artiste.
+     */
+    public function getGenreNamesByArtisteId(int $idArtiste): array
+    {
+        $sql = "SELECT g.nom
+                FROM genre g
+                INNER JOIN artiste_genre ag ON ag.id_genre = g.id
+                WHERE ag.id_artiste = :id_artiste
+                ORDER BY g.nom ASC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id_artiste' => $idArtiste]);
+
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * Récupère les libellés associés à la fiche (canton, métier, statut).
+     */
+    public function getDetailsAffichage(int $idCanton, int $idMetier, int $idStatut): array
+    {
+        $sql = "SELECT
+                    (SELECT nom FROM canton WHERE id = :id_canton LIMIT 1) AS canton_nom,
+                    (SELECT nom FROM metier WHERE id = :id_metier LIMIT 1) AS metier_nom,
+                    (SELECT nom FROM statut WHERE id = :id_statut LIMIT 1) AS statut_nom";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':id_canton' => $idCanton,
+            ':id_metier' => $idMetier,
+            ':id_statut' => $idStatut,
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    }
 
 /**
      * Récupère les pages artistes en attente de vérification.
@@ -167,6 +244,23 @@ public function findAllByUserId(int $idUtilisateur): array
             ':id'     => $idArtiste,
         ]);
     }
+
+    /**
+     * Passe le statut d'un artiste à 'refusé'.
+     */
+    public function refuserArtiste(int $idArtiste): bool
+    {
+        $sql = "UPDATE artiste
+                SET id_statut = (SELECT id FROM statut WHERE nom = :statut LIMIT 1)
+                WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':statut' => 'refusé',
+            ':id'     => $idArtiste,
+        ]);
+    }
 /**
      * Récupère les pages artistes modifiées non encore vérifiées par un admin.
      */
@@ -196,6 +290,82 @@ public function findAllByUserId(int $idUtilisateur): array
 
         return $stmt->execute([
             ':id' => $idArtiste,
+        ]);
+    }
+
+    /**
+     * Compte le nombre total de likes d'un artiste.
+     */
+    public function countLikes(int $idArtiste): int
+    {
+        $sql = "SELECT COUNT(*) FROM likes WHERE id_artiste = :id_artiste";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id_artiste' => $idArtiste]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Indique si un utilisateur a liké cet artiste.
+     */
+    public function hasUserLiked(int $idArtiste, int $idUtilisateur): bool
+    {
+        $sql = "SELECT 1 FROM likes WHERE id_artiste = :id_artiste AND id_utilisateur = :id_utilisateur LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':id_artiste'     => $idArtiste,
+            ':id_utilisateur' => $idUtilisateur,
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    /**
+     * Ajoute ou retire le like d'un utilisateur sur un artiste.
+     */
+    public function toggleLike(int $idArtiste, int $idUtilisateur): void
+    {
+        if ($this->hasUserLiked($idArtiste, $idUtilisateur)) {
+            $stmt = $this->db->prepare("DELETE FROM likes WHERE id_artiste = :id_artiste AND id_utilisateur = :id_utilisateur");
+        } else {
+            $stmt = $this->db->prepare("INSERT INTO likes (id_artiste, id_utilisateur) VALUES (:id_artiste, :id_utilisateur)");
+        }
+
+        $stmt->execute([
+            ':id_artiste'     => $idArtiste,
+            ':id_utilisateur' => $idUtilisateur,
+        ]);
+    }
+
+    /**
+     * Indique si un utilisateur a mis cet artiste en favori.
+     */
+    public function isFavorite(int $idArtiste, int $idUtilisateur): bool
+    {
+        $sql = "SELECT 1 FROM favori WHERE id_artiste = :id_artiste AND id_utilisateur = :id_utilisateur LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':id_artiste'     => $idArtiste,
+            ':id_utilisateur' => $idUtilisateur,
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    /**
+     * Ajoute ou retire l'artiste des favoris d'un utilisateur.
+     */
+    public function toggleFavorite(int $idArtiste, int $idUtilisateur): void
+    {
+        if ($this->isFavorite($idArtiste, $idUtilisateur)) {
+            $stmt = $this->db->prepare("DELETE FROM favori WHERE id_artiste = :id_artiste AND id_utilisateur = :id_utilisateur");
+        } else {
+            $stmt = $this->db->prepare("INSERT INTO favori (id_artiste, id_utilisateur) VALUES (:id_artiste, :id_utilisateur)");
+        }
+
+        $stmt->execute([
+            ':id_artiste'     => $idArtiste,
+            ':id_utilisateur' => $idUtilisateur,
         ]);
     }
 
