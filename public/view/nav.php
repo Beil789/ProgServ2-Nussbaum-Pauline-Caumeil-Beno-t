@@ -15,9 +15,7 @@ $estConnecte = !empty($_SESSION['user_id']);
 
     <nav class="header-nav">
         <ul>
-            <li><a href="index.php#genre"><?= htmlspecialchars($t['genres'], ENT_QUOTES, 'UTF-8') ?></a></li>
-            <li><a href="index.php#metiers"><?= htmlspecialchars($t['professions'], ENT_QUOTES, 'UTF-8') ?></a></li>
-            <li><a href="index.php#map"><?= htmlspecialchars($t['map'], ENT_QUOTES, 'UTF-8') ?></a></li>
+            <li><a href="recherche.php"><?= htmlspecialchars($t['search_nav'], ENT_QUOTES, 'UTF-8') ?></a></li>
             <li><a href="contact.php"><?= htmlspecialchars($t['contact'], ENT_QUOTES, 'UTF-8') ?></a></li>
             <?php if ($estConnecte): ?>
                 <li><a href="favoris.php" class="nav-favoris"><?= htmlspecialchars($t['favorites'], ENT_QUOTES, 'UTF-8') ?></a></li>

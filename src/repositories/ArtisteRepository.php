@@ -369,4 +369,15 @@ public function findAllByUserId(int $idUtilisateur): array
         ]);
     }
 
+    /**
+     * Supprime une page artiste par son identifiant.
+     */
+    public function delete(int $id): bool
+    {
+        $stmt = $this->db->prepare('DELETE FROM artiste WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+
+        return $stmt->rowCount() > 0;
+    }
+
 }
