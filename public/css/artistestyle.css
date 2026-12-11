@@ -1,0 +1,150 @@
+.artiste-page {
+    width: min(860px, calc(100% - 40px));
+    margin: 28px auto 60px;
+}
+
+.artiste-top-actions {
+    margin-bottom: 20px;
+}
+
+.btn-modifier {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    border-radius: 22px;
+    background: var(--teal, #6b9e96);
+    color: #fff;
+    font-weight: 700;
+}
+
+.artiste-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.artiste-back {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.artiste-title {
+    text-align: center;
+    font-size: clamp(24px, 3.5vw, 34px);
+    font-weight: 800;
+}
+
+.artiste-social-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-like,
+.btn-favori {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--pink, #d982b8);
+    color: var(--pink, #d982b8);
+    font-weight: 700;
+}
+
+.btn-like.is-active,
+.btn-favori.is-active {
+    background: var(--pink, #d982b8);
+    color: #111;
+}
+
+.artiste-main-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.artiste-photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.artiste-infos p {
+    margin-bottom: 10px;
+}
+
+.artiste-reseaux {
+    margin-top: 18px;
+}
+
+.artiste-reseaux h2 {
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: var(--pink, #d982b8);
+}
+
+.artiste-description {
+    margin-top: 28px;
+    line-height: 1.65;
+}
+
+.artiste-description p + p {
+    margin-top: 14px;
+}
+
+.artiste-admin-footer {
+    margin-top: 32px;
+    text-align: center;
+}
+
+.artiste-statut {
+    margin-bottom: 16px;
+    font-size: 18px;
+}
+
+.artiste-moderation-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.btn-valider,
+.btn-refuser {
+    min-width: 220px;
+    height: 42px;
+    padding: 0 24px;
+    border-radius: 22px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+}
+
+.btn-valider {
+    background: #6b9e6b;
+}
+
+.btn-refuser {
+    background: #9e4747;
+}
+
+.artiste-error {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #351d1d;
+    color: #ffdada;
+}
+
+@media (max-width: 680px) {
+    .artiste-main-grid {
+        grid-template-columns: 1fr;
+    }
+}

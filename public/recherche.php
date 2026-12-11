@@ -143,34 +143,56 @@ $genreLabels = $t['genre_names'];
         <?php elseif ($artists === []): ?>
             <p class="empty-state"><?= htmlspecialchars($t['no_search_results'], ENT_QUOTES, 'UTF-8') ?></p>
         <?php else: ?>
-            <section class="artist-grid" aria-label="<?= htmlspecialchars($t['search_results'], ENT_QUOTES, 'UTF-8') ?>">
+          <section class="artist-grid" aria-label="<?= htmlspecialchars($t['search_results'], ENT_QUOTES, 'UTF-8') ?>">
                 <?php foreach ($artists as $artist): ?>
-                    <article class="artist-card">
-                        <div class="artist-portrait">
-                            <?php if (!empty($artist['photo'])): ?>
-                                <img src="<?= htmlspecialchars($artist['photo'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($t['photo_of'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($artist['nom'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                            <?php else: ?>
-                                <div class="portrait-placeholder" aria-hidden="true"></div>
+                    <?php
+                    $artistId = (int) ($artist['id_artiste'] ?? $artist['id'] ?? 0);
+                    $rawGenres = array_filter(array_map('trim', explode(',', (string) ($artist['genres'] ?? ''))));
+                    $translatedGenres = array_map(
+                        static fn(string $g): string => (string) ($t['genre_names'][$g] ?? $g),
+                        $rawGenres
+                    );
+                    $genresAffichage = implode(', ', $translatedGenres);
+                    $npaLocalite = trim(implode(' ', array_filter([
+                        trim((string) ($artist['npa'] ?? '')),
+                        trim((string) ($artist['localite'] ?? '')),
+                    ])));
+                    $cantonAffichage = (string) ($t['canton_names'][$artist['canton']] ?? $artist['canton']);
+                    $nbLikes = (int) ($artist['nb_likes'] ?? 0);
+                    ?>
+                    <a class="artist-card-link" href="artiste.php?id=<?= $artistId ?>">
+                        <article class="artist-card">
+                            <div class="artist-portrait">
+                                <?php if (!empty($artist['photo'])): ?>
+                                    <img src="<?= htmlspecialchars($artist['photo'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($t['photo_of'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($artist['nom'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                                <?php else: ?>
+                                    <div class="portrait-placeholder" aria-hidden="true"></div>
+                                <?php endif; ?>
+                            </div>
+
+                            <h2 class="artist-name"><?= htmlspecialchars($artist['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
+
+                            <?php if ($genresAffichage !== ''): ?>
+                                <p class="artist-genre"><?= htmlspecialchars($genresAffichage, ENT_QUOTES, 'UTF-8') ?></p>
                             <?php endif; ?>
-                        </div>
-                        <h2 class="artist-name"><?= htmlspecialchars($artist['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
-                        <p class="artist-profession"><?= htmlspecialchars($t['profession_names'][$artist['metier']] ?? $artist['metier'], ENT_QUOTES, 'UTF-8') ?></p>
-                        <div class="artist-meta">
-                            <span class="artist-location">
-                                <?= htmlspecialchars((string) ($artist['npa'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
-                                <?= htmlspecialchars((string) ($artist['localite'] ?? ''), ENT_QUOTES, 'UTF-8') ?><br>
-                                <?= htmlspecialchars($t['canton_names'][$artist['canton']] ?? $artist['canton'], ENT_QUOTES, 'UTF-8') ?>
-                            </span>
-                            <span class="card-icons" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-                                    <path d="M6 3.5h12v17l-6-4-6 4z"></path>
-                                </svg>
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">
-                                    <path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.5 4.5 0 0 1 8.5-2.1 4.5 4.5 0 0 1 8.5 2.1z"></path>
-                                </svg>
-                            </span>
-                        </div>
-                    </article>
+
+                            <div class="artist-meta">
+                                <span class="artist-location">
+                                    <?php if ($npaLocalite !== ''): ?>
+                                        <?= htmlspecialchars($npaLocalite, ENT_QUOTES, 'UTF-8') ?><br>
+                                    <?php endif; ?>
+                                    <?= htmlspecialchars($cantonAffichage, ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+
+                                <span class="card-likes" aria-label="<?= $nbLikes ?> likes">
+                                    <span><?= $nbLikes ?></span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.5 4.5 0 0 1 8.5-2.1 4.5 4.5 0 0 1 8.5 2.1z"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                        </article>
+                    </a>
                 <?php endforeach; ?>
             </section>
         <?php endif; ?>

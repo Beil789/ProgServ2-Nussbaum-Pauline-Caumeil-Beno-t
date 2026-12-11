@@ -20,7 +20,8 @@ $cantons = $referenceRepo->getCantons();
 $metiers = $referenceRepo->getMetiers();
 $genres = $referenceRepo->getGenres();
 $creationReussie = !empty($_SESSION['creation_artiste_reussie']); // C’est un message de succès temporaire, souvent appelé flash message. La page lit l’indicateur de réussite puis le supprime de la session, afin qu’il ne réapparaisse pas lors d’une visite ultérieure.
-unset($_SESSION['creation_artiste_reussie']);  //  La page lit l’indicateur de réussite puis le supprime de la session, afin qu’il ne réapparaisse pas lors d’une visite ultérieure. 
+$previewArtisteId = isset($_SESSION['creation_artiste_preview_id']) ? (int) $_SESSION['creation_artiste_preview_id'] : 0; // Récupère l'ID de la page artiste créée pour le lien d'aperçu
+unset($_SESSION['creation_artiste_reussie'], $_SESSION['creation_artiste_preview_id']);  //  La page lit l’indicateur de réussite puis le supprime de la session, afin qu’il ne réapparaisse pas lors d’une visite ultérieure.
 
 if (empty($_SESSION['creation_artiste_csrf'])) { // Si le jeton CSRF existe pas dans la session, on le crée.
 	$_SESSION['creation_artiste_csrf'] = bin2hex(random_bytes(32)); // Génère un jeton CSRF aléatoire de 32 octets (64 caractères hexadécimaux) pour protéger le formulaire contre les attaques CSRF.
@@ -102,17 +103,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			$artisteRepo = new ArtisteRepository($bdd); // Création d'une instance de ArtisteRepository pour interagir avec la base de données.
 
 			try {
-				if ($artisteRepo->create($artiste, $genresSelectionnes) === 0) { // Si la création de l'artiste échoue (retourne 0).
+				$nouvelIdArtiste = $artisteRepo->create($artiste); // Récupère l'ID du nouvel artiste créé
+				if ($nouvelIdArtiste === 0) { // Si la création de l'artiste échoue (retourne 0).
 					throw new RuntimeException('Creation failed'); // On lance une exception
 				}
+				$artisteRepo->syncGenres($nouvelIdArtiste, $genresSelectionnes); // Enregistre les genres sélectionnés dans artiste_genre
 				$_SESSION['creation_artiste_reussie'] = true; 
+				$_SESSION['creation_artiste_preview_id'] = $nouvelIdArtiste; //Stocke l'ID pour le lien d'aperçu sur la page artiste
 				$_SESSION['creation_artiste_csrf'] = bin2hex(random_bytes(32)); // On régénère un nouveau jeton CSRF pr le formulaire.
 				header('Location: creation.php');
 				exit;
 			} catch (Throwable $exception) { // Si une exception est levée lors de la création de l'artiste.
 				unlink($chemin); // Supprime le fichier photo téléchargé
 				error_log($exception->getMessage()); // On enregistre le msg d'erreur 
-				$erreurs[] = $t['artist_form_unavailable']; // On ajoute un msg d'erreur à la liste des erreurs pour informer l'utilisateur que le formulaire n'est pas disponible.
+				$erreurs[] = $t['artist_form_unavailable'];// On ajoute un msg d'erreur à la liste des erreurs pour informer l'utilisateur que le formulaire n'est pas disponible.
 			}
 		} else {
 			$erreurs[] = $t['artist_form_unavailable']; 
@@ -120,17 +124,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	}
 }
 
-$escape = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); // Fonction qui convertit une valeur en texte sûr pour l'affichage dans une page HTML
 ?>
 
 <!DOCTYPE html>
-<html lang="<?= $escape($language) ?>">
+<html lang="<?= htmlspecialchars((string) $language, ENT_QUOTES, 'UTF-8') ?>"> 
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title><?= $escape($t['artist_creation_title']) ?> - LE SCOPE</title>
+	<title><?= htmlspecialchars((string) $t['artist_creation_title'], ENT_QUOTES, 'UTF-8') ?> - LE SCOPE</title> 
 	<link rel="stylesheet" href="css/styles.css">
 	<link rel="stylesheet" href="css/creationstyle.css">
+	<script type="module" src="js/uploadphoto.js"></script>
 </head>
 <body>
 	 <?php include 'view/nav.php'; ?>
@@ -138,106 +142,113 @@ $escape = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); 
 	<main class="creation-main">
 		<section class="creation-panel" aria-labelledby="creation-title">
 			<div class="creation-heading">
-				<a class="back-link" href="index.php" aria-label="<?= $escape($t['back_home']) ?>">←</a>
-				<h1 id="creation-title"><?= $escape($t['artist_creation_title']) ?></h1>
+				<a class="back-link" href="index.php" aria-label="<?= htmlspecialchars((string) $t['back_home'], ENT_QUOTES, 'UTF-8') ?>">←</a> 
+				<h1 id="creation-title"><?= htmlspecialchars((string) $t['artist_creation_title'], ENT_QUOTES, 'UTF-8') ?></h1> 
 			</div>
 
 			<?php if ($creationReussie): ?>
-				<p class="form-alert form-alert--success" role="status"><?= $escape($t['artist_creation_success']) ?></p>
+				<div class="form-alert form-alert--success" role="status"> 
+					<p><?= htmlspecialchars((string) $t['artist_creation_success'], ENT_QUOTES, 'UTF-8') ?></p> 
+					<?php if ($previewArtisteId > 0): ?> 
+						<p><a href="artiste.php?id=<?= $previewArtisteId ?>">Voir l'aperçu de ma page artiste</a></p> 
+					<?php endif; ?> 
+				</div> 
 			<?php endif; ?>
 
 			<?php if ($erreurs !== []): ?>
 				<div class="form-alert form-alert--error" role="alert">
 					<?php foreach (array_unique($erreurs) as $erreur): ?>
-						<p><?= $escape($erreur) ?></p>
+						<p><?= htmlspecialchars((string) $erreur, ENT_QUOTES, 'UTF-8') ?></p>
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
 
 			<form class="creation-form" action="creation.php" method="post" enctype="multipart/form-data">
-				<input type="hidden" name="_csrf" value="<?= $escape($_SESSION['creation_artiste_csrf']) ?>">
+				<input type="hidden" name="_csrf" value="<?= htmlspecialchars((string) $_SESSION['creation_artiste_csrf'], ENT_QUOTES, 'UTF-8') ?>"> 
 
 				<input class="creation-input" type="text" name="nom" maxlength="150" required
-					placeholder="<?= $escape($t['artist_name']) ?>*" aria-label="<?= $escape($t['artist_name']) ?>"
-					value="<?= $escape($donnees['nom']) ?>">
+					placeholder="<?= htmlspecialchars((string) $t['artist_name'], ENT_QUOTES, 'UTF-8') ?>*" aria-label="<?= htmlspecialchars((string) $t['artist_name'], ENT_QUOTES, 'UTF-8') ?>"
+					value="<?= htmlspecialchars((string) $donnees['nom'], ENT_QUOTES, 'UTF-8') ?>"> 
 
 				<div class="creation-row">
 					<input class="creation-input" type="text" name="npa" inputmode="numeric" maxlength="4"
-						placeholder="NPA" aria-label="NPA" value="<?= $escape($donnees['npa']) ?>">
+						placeholder="NPA" aria-label="NPA" value="<?= htmlspecialchars((string) $donnees['npa'], ENT_QUOTES, 'UTF-8') ?>">
 					<input class="creation-input" type="text" name="localite" maxlength="100"
-						placeholder="<?= $escape($t['artist_locality']) ?>" aria-label="<?= $escape($t['artist_locality']) ?>"
-						value="<?= $escape($donnees['localite']) ?>">
+						placeholder="<?= htmlspecialchars((string) $t['artist_locality'], ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars((string) $t['artist_locality'], ENT_QUOTES, 'UTF-8') ?>"
+						value="<?= htmlspecialchars((string) $donnees['localite'], ENT_QUOTES, 'UTF-8') ?>"> 
 				</div>
 
 				<label class="select-wrap">
-					<span class="visually-hidden"><?= $escape($t['artist_canton']) ?>*</span>
+					<span class="visually-hidden"><?= htmlspecialchars((string) $t['artist_canton'], ENT_QUOTES, 'UTF-8') ?>*</span> 
 					<select class="creation-input" name="id_canton" required>
-						<option value="" disabled <?= $donnees['id_canton'] === '' ? 'selected' : '' ?>><?= $escape($t['artist_canton']) ?>*</option>
+						<option value="" disabled <?= $donnees['id_canton'] === '' ? 'selected' : '' ?>><?= htmlspecialchars((string) $t['artist_canton'], ENT_QUOTES, 'UTF-8') ?>*</option> 
 						<?php foreach ($cantons as $canton): ?>
 							<option value="<?= $canton->getIdCanton() ?>" <?= $donnees['id_canton'] === (string) $canton->getIdCanton() ? 'selected' : '' ?>>
-								<?= $escape($t['canton_names'][$canton->getNom()] ?? $canton->getNom()) ?>
+								<?= htmlspecialchars((string) ($t['canton_names'][$canton->getNom()] ?? $canton->getNom()), ENT_QUOTES, 'UTF-8') ?>
 							</option>
 						<?php endforeach; ?>
 					</select>
 					<span class="select-arrow" aria-hidden="true">↓</span>
 				</label>
 
-				<label class="select-wrap">
-					<span class="visually-hidden"><?= $escape($t['artist_profession']) ?>*</span>
+			<label class="select-wrap">
+					<span class="visually-hidden"><?= htmlspecialchars((string) $t['artist_profession'], ENT_QUOTES, 'UTF-8') ?>*</span>
 					<select class="creation-input" name="id_metier" required>
-						<option value="" disabled <?= $donnees['id_metier'] === '' ? 'selected' : '' ?>><?= $escape($t['artist_profession']) ?>*</option>
+						<option value="" disabled <?= $donnees['id_metier'] === '' ? 'selected' : '' ?>><?= htmlspecialchars((string) $t['artist_profession'], ENT_QUOTES, 'UTF-8') ?>*</option>
 						<?php foreach ($metiers as $metier): ?>
 							<option value="<?= $metier->getIdMetier() ?>" <?= $donnees['id_metier'] === (string) $metier->getIdMetier() ? 'selected' : '' ?>>
-								<?= $escape($t['profession_names'][$metier->getNom()] ?? $metier->getNom()) ?>
+								<?= htmlspecialchars((string) ($t['profession_names'][$metier->getNom()] ?? $metier->getNom()), ENT_QUOTES, 'UTF-8') ?>
 							</option>
 						<?php endforeach; ?>
 					</select>
 					<span class="select-arrow" aria-hidden="true">↓</span>
 				</label>
 
-				<details class="genre-picker" <?= $genresSelectionnes !== [] ? 'open' : '' ?>>
-					<summary><?= $escape($t['artist_genre']) ?>*</summary>
+				<div class="genre-section"> 
+					<p class="genre-legend"><?= htmlspecialchars((string) $t['artist_genre'], ENT_QUOTES, 'UTF-8') ?>*</p> 
 					<div class="genre-options">
 						<?php foreach ($genres as $genre): ?>
 							<label class="genre-option">
 								<input type="checkbox" name="genres[]" value="<?= $genre->getIdGenre() ?>"
 									<?= in_array($genre->getIdGenre(), $genresSelectionnes, true) ? 'checked' : '' ?>>
-								<span><?= $escape($t['genre_names'][$genre->getNom()] ?? $genre->getNom()) ?></span>
+								<span><?= htmlspecialchars((string) ($t['genre_names'][$genre->getNom()] ?? $genre->getNom()), ENT_QUOTES, 'UTF-8') ?></span>
 							</label>
 						<?php endforeach; ?>
 					</div>
-				</details>
+				</div> 
 
 				<input class="creation-input" type="email" name="email_contact" maxlength="150" required
-					placeholder="<?= $escape($t['artist_email']) ?>*" aria-label="<?= $escape($t['artist_email']) ?>"
-					value="<?= $escape($donnees['email_contact']) ?>">
+					placeholder="<?= htmlspecialchars((string) $t['artist_email'], ENT_QUOTES, 'UTF-8') ?>*" aria-label="<?= htmlspecialchars((string) $t['artist_email'], ENT_QUOTES, 'UTF-8') ?>"
+					value="<?= htmlspecialchars((string) $donnees['email_contact'], ENT_QUOTES, 'UTF-8') ?>"> 
 				<input class="creation-input" type="url" name="lien"
-					placeholder="<?= $escape($t['artist_link']) ?>" aria-label="<?= $escape($t['artist_link']) ?>"
-					value="<?= $escape($donnees['lien']) ?>">
+					placeholder="<?= htmlspecialchars((string) $t['artist_link'], ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars((string) $t['artist_link'], ENT_QUOTES, 'UTF-8') ?>"
+					value="<?= htmlspecialchars((string) $donnees['lien'], ENT_QUOTES, 'UTF-8') ?>">
 				<input class="creation-input" type="url" name="url_insta"
-					placeholder="URL Instagram" aria-label="URL Instagram" value="<?= $escape($donnees['url_insta']) ?>">
+					placeholder="URL Instagram" aria-label="URL Instagram" value="<?= htmlspecialchars((string) $donnees['url_insta'], ENT_QUOTES, 'UTF-8') ?>">
 				<input class="creation-input" type="url" name="url_youtube"
-					placeholder="URL YouTube" aria-label="URL YouTube" value="<?= $escape($donnees['url_youtube']) ?>">
+					placeholder="URL YouTube" aria-label="URL YouTube" value="<?= htmlspecialchars((string) $donnees['url_youtube'], ENT_QUOTES, 'UTF-8') ?>">
 				<input class="creation-input" type="url" name="url_tiktok"
-					placeholder="URL TikTok" aria-label="URL TikTok" value="<?= $escape($donnees['url_tiktok']) ?>">
+					placeholder="URL TikTok" aria-label="URL TikTok" value="<?= htmlspecialchars((string) $donnees['url_tiktok'], ENT_QUOTES, 'UTF-8') ?>"> 
 				<input class="creation-input" type="url" name="url_facebook"
-					placeholder="URL Facebook" aria-label="URL Facebook" value="<?= $escape($donnees['url_facebook']) ?>">
+					placeholder="URL Facebook" aria-label="URL Facebook" value="<?= htmlspecialchars((string) $donnees['url_facebook'], ENT_QUOTES, 'UTF-8') ?>">
 
 				<textarea class="creation-input creation-description" name="description" maxlength="2000" required
-					placeholder="<?= $escape($t['artist_description']) ?>" aria-label="<?= $escape($t['artist_description']) ?>"><?= $escape($donnees['description']) ?></textarea>
+					placeholder="<?= htmlspecialchars((string) $t['artist_description'], ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars((string) $t['artist_description'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $donnees['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
 
 				<div class="photo-upload">
-					<label class="photo-picker" for="photo">
-						<span class="photo-placeholder" aria-hidden="true">+</span>
+					<label class="photo-picker" for="photo" id="photo-picker">
+						<img id="photo-preview" class="photo-preview" alt="" hidden>
+						<span class="photo-placeholder" id="photo-placeholder" aria-hidden="true">+</span>
 					</label>
 					<div class="photo-instructions">
-						<label for="photo"><?= $escape($t['artist_photo_instructions']) ?></label>
-						<span><?= $escape($t['artist_photo_dimensions']) ?></span>
+						<label for="photo"><?= htmlspecialchars((string) $t['artist_photo_instructions'], ENT_QUOTES, 'UTF-8') ?></label> 
+						<span><?= htmlspecialchars((string) $t['artist_photo_dimensions'], ENT_QUOTES, 'UTF-8') ?></span>
+						<p class="photo-status" id="photo-status" aria-live="polite"></p>
 					</div>
 					<input class="photo-input" type="file" name="photo" id="photo" accept="image/png,image/jpeg" required>
 				</div>
 
-				<button class="creation-submit" type="submit"><?= $escape($t['artist_submit']) ?></button>
+				<button class="creation-submit" type="submit"><?= htmlspecialchars((string) $t['artist_submit'], ENT_QUOTES, 'UTF-8') ?></button> 
 			</form>
 		</section>
 	</main>
