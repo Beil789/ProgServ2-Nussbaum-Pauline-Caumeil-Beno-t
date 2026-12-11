@@ -50,6 +50,8 @@ CREATE TABLE artiste (
     url_facebook VARCHAR(255),
     url_youtube VARCHAR(255),
     url_tiktok VARCHAR(255),
+    date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    a_verifier_modif TINYINT(1) NOT NULL DEFAULT 0,
     id_utilisateur INT,
     id_metier INT NOT NULL,
     id_canton INT NOT NULL,
