@@ -247,6 +247,28 @@
     color: #d9f1ec;
 }
 
+.creation-delete-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 41px;
+    padding: 0 24px;
+    border-radius: 24px;
+    background: #c2c2c2;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+} 
+
+.creation-delete-link:hover {
+    background-color: #a8a8a8;
+}
+
 
 @media (max-width: 520px) {
     .creation-panel {

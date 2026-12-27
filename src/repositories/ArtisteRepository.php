@@ -380,4 +380,61 @@ public function findAllByUserId(int $idUtilisateur): array
         return $stmt->rowCount() > 0;
     }
 
+    /**
+ * Met à jour une fiche artiste existante.
+ */
+public function update(Artiste $artiste): bool
+{
+    $sql = "UPDATE artiste SET
+                nom = :nom,
+                email_contact = :email_contact,
+                description = :description,
+                photo = :photo,
+                npa = :npa,
+                localite = :localite,
+                lien = :lien,
+                url_insta = :url_insta,
+                url_facebook = :url_facebook,
+                url_youtube = :url_youtube,
+                url_tiktok = :url_tiktok,
+                id_metier = :id_metier,
+                id_canton = :id_canton,
+                id_statut = :id_statut,
+                a_verifier_modif = :a_verifier_modif
+            WHERE id = :id";
+
+    $stmt = $this->db->prepare($sql);
+
+    return $stmt->execute([
+        ':id'               => $artiste->getIdArtiste(),
+        ':nom'              => $artiste->getNom(),
+        ':email_contact'    => $artiste->getEmailContact(),
+        ':description'      => $artiste->getDescription(),
+        ':photo'            => $artiste->getPhoto() ?? '',
+        ':npa'              => $artiste->getNpa(),
+        ':localite'         => $artiste->getLocalite(),
+        ':lien'             => $artiste->getLien(),
+        ':url_insta'        => $artiste->getUrlInsta(),
+        ':url_facebook'     => $artiste->getUrlFacebook(),
+        ':url_youtube'      => $artiste->getUrlYoutube(),
+        ':url_tiktok'       => $artiste->getUrlTiktok(),
+        ':id_metier'        => $artiste->getIdMetier(),
+        ':id_canton'        => $artiste->getIdCanton(),
+        ':id_statut'        => $artiste->getIdStatut(),
+        ':a_verifier_modif' => 1,
+    ]);
+}
+
+/**
+ * Récupère les IDs des genres associés à un artiste (pour pré-cocher le formulaire).
+ */
+public function getGenreIdsByArtisteId(int $idArtiste): array
+{
+    $sql = "SELECT id_genre FROM artiste_genre WHERE id_artiste = :id_artiste";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([':id_artiste' => $idArtiste]);
+
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
 }
