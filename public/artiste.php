@@ -6,6 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../src/lang/multilingue.php';
 require_once __DIR__ . '/../src/config/database.php';
 require_once __DIR__ . '/../src/repositories/ArtisteRepository.php';
+require_once __DIR__ . '/../src/mail/artiste_mail.php';
 
 $idArtiste = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if ($idArtiste === null || $idArtiste === false || $idArtiste <= 0) {
@@ -72,12 +73,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        try {
+     try {
             if ($action === 'valider') {
                 $artisteRepo->validerArtiste($idArtiste);
             } else {
                 $artisteRepo->refuserArtiste($idArtiste);
             }
+
+            try {
+                envoyerMailModerationArtiste(
+                    (string) ($artiste->getEmailContact() ?? ''),
+                    (string) $artiste->getNom(),
+                    $idArtiste,
+                    $action
+                );
+            } catch (Throwable $mailException) {
+                error_log('Erreur envoi mail modération (' . $action . ') : ' . $mailException->getMessage());
+            }
+
             header('Location: artiste.php?id=' . $idArtiste);
             exit;
         } catch (PDOException $e) {
